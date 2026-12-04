@@ -1,179 +1,2741 @@
-const express = require("express");
-const fs = require("fs");
-const path = require("path");
-const crypto = require("crypto");
-
-const app = express();
-app.use(express.json());
-
-const PORT = process.env.PORT || 3000;
-const DATA_PATH = path.join(__dirname, "data.json");
-const STATE_PATH = path.join(__dirname, "server_state.json");
-const activeTokens = new Map();
-
-function readStore() {
-  const raw = fs.readFileSync(DATA_PATH, "utf8");
-  return JSON.parse(raw);
-}
-
-function getWordKey(word) {
-  if (word && word.id !== undefined && word.id !== null && String(word.id).trim() !== "") {
-    return String(word.id).trim().toLowerCase();
-  }
-  const en = String(word?.english || word?.word || word?.term || "").trim().toLowerCase();
-  const lesson = String(word?.lesson || "").trim().toLowerCase();
-  return `${lesson}::${en}`;
-}
-
-function computeDiff(prevWords, nextWords) {
-  const prevMap = new Map();
-  for (const w of prevWords || []) {
-    const key = getWordKey(w);
-    if (key) prevMap.set(key, w);
-  }
-
-  const nextMap = new Map();
-  for (const w of nextWords || []) {
-    const key = getWordKey(w);
-    if (key) nextMap.set(key, w);
-  }
-
-  const addedOrUpdated = [];
-  const removedIds = [];
-
-  for (const [key, nextWord] of nextMap.entries()) {
-    if (!prevMap.has(key)) {
-      addedOrUpdated.push(nextWord);
-    } else {
-      const prevWord = prevMap.get(key);
-      if (JSON.stringify(prevWord) !== JSON.stringify(nextWord)) {
-        addedOrUpdated.push(nextWord);
-      }
+{
+  "users": [
+    {
+      "username": "vp_user01",
+      "password": "Vp#94kL2m",
+      "active": true
+    },
+    {
+      "username": "vp_user02",
+      "password": "Vp#73xR8q",
+      "active": true
+    },
+    {
+      "username": "vp_user03",
+      "password": "Vp#58nT4w",
+      "active": true
+    },
+    {
+      "username": "vp_user04",
+      "password": "Vp#82bY6z",
+      "active": true
+    },
+    {
+      "username": "vp_user05",
+      "password": "Vp#39cH5p",
+      "active": true
+    },
+    {
+      "username": "vp_user06",
+      "password": "Vp#64jF9d",
+      "active": true
+    },
+    {
+      "username": "vp_user07",
+      "password": "Vp#27vK3s",
+      "active": true
+    },
+    {
+      "username": "vp_user08",
+      "password": "Vp#85mN7a",
+      "active": true
+    },
+    {
+      "username": "vp_user09",
+      "password": "Vp#46qW2e",
+      "active": true
+    },
+    {
+      "username": "vp_user10",
+      "password": "Vp#91zX8r",
+      "active": true
     }
-  }
-
-  for (const [key, prevWord] of prevMap.entries()) {
-    if (!nextMap.has(key)) {
-      removedIds.push(prevWord?.id ?? key);
+  ],
+  "latestVersion": 1,
+  "words": [
+    {
+      "id": 1,
+      "english": "depend on",
+      "persian": "وابسته بودن به، بستگی داشتن به",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Your progress depends on how often you practice.",
+      "exampleFa": "پیشرفت شما به میزان تمرینتان بستگی دارد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 2,
+      "english": "spoken",
+      "persian": "گفتاری، شفاهی",
+      "synonyms": [],
+      "antonyms": ["written"],
+      "exampleEn": "Spoken English can be more informal than written English.",
+      "exampleFa": "انگلیسی گفتاری می‌تواند غیررسمی‌تر از انگلیسی نوشتاری باشد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 3,
+      "english": "written",
+      "persian": "نوشتاری، مکتوب",
+      "synonyms": [],
+      "antonyms": ["spoken"],
+      "exampleEn": "Please submit your answers in written form.",
+      "exampleFa": "لطفاً پاسخ‌های خود را به صورت نوشتاری ارسال کنید.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 4,
+      "english": "communication",
+      "persian": "ارتباط، ارتباطات",
+      "synonyms": ["related", "relationship"],
+      "antonyms": [],
+      "exampleEn": "Good communication is key in every team.",
+      "exampleFa": "ارتباط خوب در هر تیمی کلیدی است.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 5,
+      "english": "related",
+      "persian": "مرتبط، وابسته",
+      "synonyms": ["relationship", "communication"],
+      "antonyms": [],
+      "exampleEn": "These two topics are closely related.",
+      "exampleFa": "این دو موضوع ارتباط نزدیکی با هم دارند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 6,
+      "english": "relationship",
+      "persian": "رابطه، ارتباط",
+      "synonyms": ["related", "communication"],
+      "antonyms": [],
+      "exampleEn": "They have a strong and friendly relationship.",
+      "exampleFa": "آن‌ها رابطه‌ای قوی و دوستانه دارند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 7,
+      "english": "situation",
+      "persian": "موقعیت، وضعیت",
+      "synonyms": ["condition", "ship"],
+      "antonyms": [],
+      "exampleEn": "Stay calm in a difficult situation.",
+      "exampleFa": "در یک موقعیت دشوار آرام بمانید.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 8,
+      "english": "ship",
+      "persian": "کشتی",
+      "synonyms": ["situation", "condition"],
+      "antonyms": [],
+      "exampleEn": "The ship sailed across the calm sea.",
+      "exampleFa": "کشتی در دریای آرام حرکت کرد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 9,
+      "english": "condition",
+      "persian": "وضعیت، شرایط",
+      "synonyms": ["situation", "ship"],
+      "antonyms": [],
+      "exampleEn": "Check the condition of the road before traveling.",
+      "exampleFa": "قبل از سفر وضعیت جاده را بررسی کنید.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 10,
+      "english": "date",
+      "persian": "تاریخ",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "What is the date of the final exam?",
+      "exampleFa": "تاریخ امتحان نهایی کی است؟",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 11,
+      "english": "position",
+      "persian": "موقعیت، جایگاه",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "She holds an important position in the company.",
+      "exampleFa": "او جایگاه مهمی در شرکت دارد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 12,
+      "english": "fact",
+      "persian": "حقیقت، واقعیت",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "That statement is based on real facts.",
+      "exampleFa": "آن گفته بر پایه واقعیت‌ها است.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 13,
+      "english": "interesting",
+      "persian": "جالب",
+      "synonyms": ["familiar", "knowing"],
+      "antonyms": [],
+      "exampleEn": "This is an interesting article about language.",
+      "exampleFa": "این یک مقاله جالب درباره زبان است.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 14,
+      "english": "familiar",
+      "persian": "آشنا",
+      "synonyms": ["interesting", "knowing"],
+      "antonyms": [],
+      "exampleEn": "This word sounds familiar to me.",
+      "exampleFa": "این کلمه برای من آشنا به نظر می‌رسد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 15,
+      "english": "knowing",
+      "persian": "آگاه، دانا",
+      "synonyms": ["interesting", "familiar"],
+      "antonyms": [],
+      "exampleEn": "Knowing new words makes reading easier.",
+      "exampleFa": "دانستن کلمات جدید خواندن را آسان‌تر می‌کند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 16,
+      "english": "signs",
+      "persian": "نشانه‌ها، علائم",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Follow the road signs carefully.",
+      "exampleFa": "علائم جاده را با دقت دنبال کنید.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 17,
+      "english": "extra",
+      "persian": "اضافی",
+      "synonyms": ["additional"],
+      "antonyms": [],
+      "exampleEn": "We need extra chairs for the guests.",
+      "exampleFa": "برای مهمان‌ها به صندلی اضافه نیاز داریم.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 18,
+      "english": "additional",
+      "persian": "اضافی، بیشتر",
+      "synonyms": ["extra"],
+      "antonyms": [],
+      "exampleEn": "Please provide additional details if needed.",
+      "exampleFa": "در صورت نیاز جزئیات بیشتری ارائه دهید.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 19,
+      "english": "round",
+      "persian": "گرد، مدور",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "The table has a round shape.",
+      "exampleFa": "میز شکلی گرد دارد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 20,
+      "english": "parking",
+      "persian": "پارکینگ / پارک کردن",
+      "synonyms": ["parking lot"],
+      "antonyms": [],
+      "exampleEn": "Parking is not allowed in front of the gate.",
+      "exampleFa": "پارک کردن جلوی در ممنوع است.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 21,
+      "english": "parking lot",
+      "persian": "محوطه پارکینگ",
+      "synonyms": ["parking"],
+      "antonyms": [],
+      "exampleEn": "Leave your car in the school parking lot.",
+      "exampleFa": "ماشینتان را در پارکینگ مدرسه بگذارید.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 22,
+      "english": "keep off",
+      "persian": "دور نگه داشتن، پرهیز کردن",
+      "synonyms": ["avoid"],
+      "antonyms": [],
+      "exampleEn": "Keep off the wet grass please.",
+      "exampleFa": "لطفاً روی چمن خیس نروید و دور بمانید.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 23,
+      "english": "avoid",
+      "persian": "اجتناب کردن، پرهیز کردن",
+      "synonyms": ["keep off"],
+      "antonyms": [],
+      "exampleEn": "Avoid making careless mistakes.",
+      "exampleFa": "از انجام اشتباهات بی‌دقتی پرهیز کنید.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 24,
+      "english": "silent letters",
+      "persian": "حروف بی‌صدا",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Some English words have silent letters.",
+      "exampleFa": "برخی کلمات انگلیسی حروف بی‌صدا دارند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 25,
+      "english": "religion",
+      "persian": "دین، مذهب",
+      "synonyms": ["religious"],
+      "antonyms": [],
+      "exampleEn": "People respect each other's religion.",
+      "exampleFa": "مردم به دین یکدیگر احترام می‌گذارند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 26,
+      "english": "religious",
+      "persian": "مذهبی، دینی",
+      "synonyms": ["religion"],
+      "antonyms": [],
+      "exampleEn": "They celebrated a traditional religious holiday.",
+      "exampleFa": "آن‌ها یک تعطیل مذهبی سنتی را جشن گرفتند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 27,
+      "english": "forest",
+      "persian": "جنگل",
+      "synonyms": ["farming", "agriculture", "zone", "area", "farm", "continent"],
+      "antonyms": [],
+      "exampleEn": "Trees in the forest provide clean air.",
+      "exampleFa": "درختان جنگل هوای پاک فراهم می‌کنند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 28,
+      "english": "farming",
+      "persian": "کشاورزی",
+      "synonyms": ["agriculture", "farm"],
+      "antonyms": [],
+      "exampleEn": "Farming plays an important role in food supply.",
+      "exampleFa": "کشاورزی در تأمین غذا نقش مهمی دارد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 29,
+      "english": "agriculture",
+      "persian": "کشاورزی",
+      "synonyms": ["farming", "farm"],
+      "antonyms": [],
+      "exampleEn": "Modern agriculture uses new tools.",
+      "exampleFa": "کشاورزی مدرن از ابزارهای جدید استفاده می‌کند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 30,
+      "english": "zone",
+      "persian": "منطقه، محدوده",
+      "synonyms": ["area"],
+      "antonyms": [],
+      "exampleEn": "This is a quiet study zone.",
+      "exampleFa": "اینجا یک منطقه آرام برای مطالعه است.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 31,
+      "english": "area",
+      "persian": "منطقه، ناحیه",
+      "synonyms": ["zone"],
+      "antonyms": [],
+      "exampleEn": "Our school is located in a safe area.",
+      "exampleFa": "مدرسه ما در یک منطقه امن قرار دارد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 32,
+      "english": "farm",
+      "persian": "مزرعه",
+      "synonyms": ["farming", "agriculture"],
+      "antonyms": [],
+      "exampleEn": "My uncle grows fruit on his farm.",
+      "exampleFa": "دایی من در مزرعه‌اش میوه پرورش می‌دهد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 33,
+      "english": "continent",
+      "persian": "قاره",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Asia is the largest continent in the world.",
+      "exampleFa": "آسیا بزرگ‌ترین قاره جهان است.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 34,
+      "english": "exercise",
+      "persian": "ورزش، تمرین",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Daily exercise keeps your body active.",
+      "exampleFa": "ورزش روزانه بدن شما را فعال نگه می‌دارد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 35,
+      "english": "native",
+      "persian": "بومی، محلی",
+      "synonyms": ["local", "domestic"],
+      "antonyms": [],
+      "exampleEn": "Persian is my native language.",
+      "exampleFa": "فارسی زبان بومی و مادری من است.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 36,
+      "english": "there is",
+      "persian": "وجود دارد",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "There is a new dictionary on the desk.",
+      "exampleFa": "یک فرهنگ لغت جدید روی میز وجود دارد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 37,
+      "english": "available",
+      "persian": "در دسترس، موجود",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "These notes are available online.",
+      "exampleFa": "این جزوه‌ها به صورت آنلاین در دسترس هستند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 38,
+      "english": "range",
+      "persian": "محدوده، بازه",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "The book covers a wide range of topics.",
+      "exampleFa": "این کتاب طیف وسیعی از موضوعات را پوشش می‌دهد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 39,
+      "english": "cost",
+      "persian": "هزینه، قیمت",
+      "synonyms": ["value"],
+      "antonyms": [],
+      "exampleEn": "The cost of living can change over time.",
+      "exampleFa": "هزینه زندگی ممکن است در طول زمان تغییر کند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 40,
+      "english": "value",
+      "persian": "ارزش، بها",
+      "synonyms": ["cost"],
+      "antonyms": [],
+      "exampleEn": "We value honest effort in our work.",
+      "exampleFa": "ما در کارمان برای تلاش صادقانه ارزش قائلیم.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 41,
+      "english": "local",
+      "persian": "محلی، بومی",
+      "synonyms": ["native", "domestic"],
+      "antonyms": [],
+      "exampleEn": "We bought fresh fruit from the local market.",
+      "exampleFa": "میوه تازه را از بازار محلی خریدیم.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 42,
+      "english": "domestic",
+      "persian": "داخلی، بومی",
+      "synonyms": ["native", "local"],
+      "antonyms": [],
+      "exampleEn": "Domestic production supports the local economy.",
+      "exampleFa": "تولید داخلی از اقتصاد محلی حمایت می‌کند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 43,
+      "english": "person",
+      "persian": "شخص، فرد",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Every person learns at their own pace.",
+      "exampleFa": "هر فرد با سرعت خودش یاد می‌گیرد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 44,
+      "english": "percentage",
+      "persian": "درصد",
+      "synonyms": ["percent"],
+      "antonyms": [],
+      "exampleEn": "A high percentage of students passed the test.",
+      "exampleFa": "درصد بالایی از دانش‌آموزان در آزمون قبول شدند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 45,
+      "english": "globalization",
+      "persian": "جهانی‌سازی",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Globalization connects cultures around the world.",
+      "exampleFa": "جهانی‌سازی فرهنگ‌ها را در سراسر جهان به هم متصل می‌کند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 46,
+      "english": "suppose",
+      "persian": "فرض کردن، گمان کردن",
+      "synonyms": ["assume"],
+      "antonyms": [],
+      "exampleEn": "Suppose you have one hour to finish this.",
+      "exampleFa": "فرض کن یک ساعت وقت داری این را تمام کنی.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 47,
+      "english": "assume",
+      "persian": "فرض کردن، پنداشتن",
+      "synonyms": ["suppose"],
+      "antonyms": [],
+      "exampleEn": "Do not assume the answer without checking.",
+      "exampleFa": "بدون بررسی، پاسخ را فرض نکن.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 48,
+      "english": "imagination",
+      "persian": "تخیل",
+      "synonyms": ["imagine"],
+      "antonyms": [],
+      "exampleEn": "Creative writing needs a good imagination.",
+      "exampleFa": "نگارش خلاقانه به تخیل خوبی نیاز دارد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 49,
+      "english": "imagine",
+      "persian": "تصور کردن",
+      "synonyms": ["imagination"],
+      "antonyms": [],
+      "exampleEn": "Imagine speaking English confidently every day.",
+      "exampleFa": "تصور کن هر روز با اعتمادبه‌نفس انگلیسی صحبت می‌کنی.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 50,
+      "english": "popular",
+      "persian": "محبوب، معروف",
+      "synonyms": ["famous", "well-known"],
+      "antonyms": ["unknown"],
+      "exampleEn": "This game is very popular among teenagers.",
+      "exampleFa": "این بازی در بین نوجوانان بسیار محبوب است.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 51,
+      "english": "unknown",
+      "persian": "ناشناخته",
+      "synonyms": [],
+      "antonyms": ["popular", "famous", "well-known"],
+      "exampleEn": "The author of that old note is unknown.",
+      "exampleFa": "نویسنده آن یادداشت قدیمی ناشناخته است.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 52,
+      "english": "famous",
+      "persian": "مشهور، معروف",
+      "synonyms": ["popular", "well-known"],
+      "antonyms": ["unknown"],
+      "exampleEn": "He is a famous scientist in his field.",
+      "exampleFa": "او دانشمندی مشهور در رشته خود است.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 53,
+      "english": "well-known",
+      "persian": "شناخته‌شده، معروف",
+      "synonyms": ["popular", "famous"],
+      "antonyms": ["unknown"],
+      "exampleEn": "She is a well-known teacher in our city.",
+      "exampleFa": "او معلمی شناخته‌شده در شهر ما است.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 54,
+      "english": "percent",
+      "persian": "درصد",
+      "synonyms": ["percentage"],
+      "antonyms": [],
+      "exampleEn": "Ninety percent of the task is done.",
+      "exampleFa": "نود درصد کار انجام شده است.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 55,
+      "english": "space",
+      "persian": "فضا، کیهان",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Astronauts travel into outer space.",
+      "exampleFa": "فضانوردان به فضای بیرونی سفر می‌کنند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 56,
+      "english": "galaxy",
+      "persian": "کهکشان",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Earth is part of the Milky Way galaxy.",
+      "exampleFa": "زمین بخشی از کهکشان راه شیری است.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 57,
+      "english": "meet the needs of",
+      "persian": "برآورده کردن نیازهای...",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Schools try to meet the needs of all learners.",
+      "exampleFa": "مدارس تلاش می‌کنند نیازهای همه یادگیرندگان را برآورده کنند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 58,
+      "english": "less",
+      "persian": "کم‌تر",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Spend less time scrolling and more time studying.",
+      "exampleFa": "زمان کمتری را به اسکرول کردن و زمان بیشتری را به مطالعه اختصاص بده.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 59,
+      "english": "movie",
+      "persian": "فیلم",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "We watched a short movie in English class.",
+      "exampleFa": "در کلاس زبان یک فیلم کوتاه دیدیم.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 60,
+      "english": "country",
+      "persian": "کشور",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Iran has a rich history and culture.",
+      "exampleFa": "ایران تاریخ و فرهنگ غنی دارد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 61,
+      "english": "century",
+      "persian": "قرن",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Technology changed rapidly in the last century.",
+      "exampleFa": "فناوری در قرن گذشته به سرعت تغییر کرد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 62,
+      "english": "by means of",
+      "persian": "به وسیله، از طریق",
+      "synonyms": ["through of"],
+      "antonyms": [],
+      "exampleEn": "We share ideas by means of language.",
+      "exampleFa": "ما ایده‌ها را به وسیله زبان به اشتراک می‌گذاریم.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 63,
+      "english": "through of",
+      "persian": "از طریق، به وسیله",
+      "synonyms": ["by means of"],
+      "antonyms": [],
+      "exampleEn": "They learned the lesson through of practice.",
+      "exampleFa": "آن‌ها درس را از طریق تمرین یاد گرفتند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 64,
+      "english": "describe",
+      "persian": "توصیف کردن",
+      "synonyms": ["explain"],
+      "antonyms": [],
+      "exampleEn": "Can you describe your favorite book?",
+      "exampleFa": "می‌توانی کتاب مورد علاقه‌ات را توصیف کنی؟",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 65,
+      "english": "explain",
+      "persian": "توضیح دادن",
+      "synonyms": ["describe"],
+      "antonyms": [],
+      "exampleEn": "The teacher explained the rule clearly.",
+      "exampleFa": "معلم قانون را به روشنی توضیح داد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 66,
+      "english": "society",
+      "persian": "جامعه",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Education helps build a better society.",
+      "exampleFa": "آموزش به ساختن جامعه‌ای بهتر کمک می‌کند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 67,
+      "english": "ability",
+      "persian": "توانایی",
+      "synonyms": ["skill"],
+      "antonyms": [],
+      "exampleEn": "She has the ability to solve hard problems.",
+      "exampleFa": "او توانایی حل مسائل سخت را دارد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 68,
+      "english": "very",
+      "persian": "بسیار، خیلی",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "This exercise is very helpful.",
+      "exampleFa": "این تمرین بسیار مفید است.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 69,
+      "english": "makes up",
+      "persian": "تشکیل می‌دهد",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Water makes up most of the human body.",
+      "exampleFa": "آب بخش عمده بدن انسان را تشکیل می‌دهد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 70,
+      "english": "spite",
+      "persian": "کینه، لج‌بازی",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "They finished the work in spite of difficulties.",
+      "exampleFa": "آن‌ها با وجود دشواری‌ها کار را تمام کردند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 71,
+      "english": "notice",
+      "persian": "متوجه شدن، توجه کردن",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Did you notice the new word in the text?",
+      "exampleFa": "متوجه کلمه جدید در متن شدی؟",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 72,
+      "english": "mental",
+      "persian": "ذهنی، روانی",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Puzzles are great for mental focus.",
+      "exampleFa": "معماها برای تمرکز ذهنی عالی هستند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 73,
+      "english": "skill",
+      "persian": "مهارت",
+      "synonyms": ["ability"],
+      "antonyms": [],
+      "exampleEn": "Writing is an important language skill.",
+      "exampleFa": "نوشتن یک مهارت زبانی مهم است.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 74,
+      "english": "population",
+      "persian": "جمعیت",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "The city's population is growing.",
+      "exampleFa": "جمعیت شهر در حال رشد است.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 75,
+      "english": "will",
+      "persian": "خواهد / اراده",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "We will review the words tomorrow.",
+      "exampleFa": "فردا کلمات را مرور خواهیم کرد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 76,
+      "english": "decide",
+      "persian": "تصمیم گرفتن",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "I decided to study thirty words today.",
+      "exampleFa": "تصمیم گرفتم امروز سی کلمه مطالعه کنم.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 77,
+      "english": "wishes",
+      "persian": "آرزوها",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Best wishes for your success!",
+      "exampleFa": "بهترین آرزوها برای موفقیت شما!",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 78,
+      "english": "amazing",
+      "persian": "شگفت‌انگیز",
+      "synonyms": ["surprising", "shocking"],
+      "antonyms": [],
+      "exampleEn": "The results of the project were amazing.",
+      "exampleFa": "نتایج پروژه شگفت‌انگیز بود.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 79,
+      "english": "surprising",
+      "persian": "تعجب‌آور",
+      "synonyms": ["amazing", "shocking"],
+      "antonyms": [],
+      "exampleEn": "It is surprising how fast time passes.",
+      "exampleFa": "تعجب‌آور است که زمان چقدر سریع می‌گذرد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 80,
+      "english": "shocking",
+      "persian": "تکان‌دهنده، شوکه‌کننده",
+      "synonyms": ["amazing", "surprising"],
+      "antonyms": [],
+      "exampleEn": "The news came as a shocking surprise.",
+      "exampleFa": "این خبر به شکل شگفت‌انگیز و تکان‌دهنده‌ای رسید.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 81,
+      "english": "herbit",
+      "persian": "عادت (تلفظ خوانده‌شده در متن)",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Building a daily study habit takes time.",
+      "exampleFa": "ساختن یک عادت مطالعه روزانه زمان می‌برد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 82,
+      "english": "sometimes",
+      "persian": "گاهی اوقات",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Sometimes I review flashcards before sleep.",
+      "exampleFa": "گاهی اوقات قبل از خواب فلش‌کارت‌ها را مرور می‌کنم.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 83,
+      "english": "lee",
+      "persian": "واژه خوانده‌شده در متن",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "We noted the term during class review.",
+      "exampleFa": "این عبارت را در مرور کلاسی یادداشت کردیم.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 84,
+      "english": "emotions",
+      "persian": "احساسات",
+      "synonyms": ["feeling"],
+      "antonyms": [],
+      "exampleEn": "Music can express strong emotions.",
+      "exampleFa": "موسیقی می‌تواند احساسات قوی را بیان کند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 85,
+      "english": "feeling",
+      "persian": "احساس",
+      "synonyms": ["emotions"],
+      "antonyms": [],
+      "exampleEn": "I have a good feeling about today's quiz.",
+      "exampleFa": "نسبت به آزمون امروز احساس خوبی دارم.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 86,
+      "english": "movement",
+      "persian": "حرکت",
+      "synonyms": ["motion"],
+      "antonyms": [],
+      "exampleEn": "Regular movement keeps joints flexible.",
+      "exampleFa": "حرکت منظم مفاصل را انعطاف‌پذیر نگه می‌دارد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 87,
+      "english": "motion",
+      "persian": "حرکت",
+      "synonyms": ["movement"],
+      "antonyms": [],
+      "exampleEn": "The planets stay in motion around the sun.",
+      "exampleFa": "سیاره‌ها در حال حرکت به دور خورشید هستند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 88,
+      "english": "stir",
+      "persian": "هم زدن، برانگیختن",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Stir the tea well before drinking.",
+      "exampleFa": "چای را قبل از نوشیدن خوب هم بزن.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 89,
+      "english": "fluently",
+      "persian": "روان، سلیس",
+      "synonyms": [],
+      "antonyms": ["with difficultly"],
+      "exampleEn": "She speaks English fluently.",
+      "exampleFa": "او انگلیسی را روان صحبت می‌کند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 90,
+      "english": "with difficultly",
+      "persian": "به دشواری، به سختی",
+      "synonyms": [],
+      "antonyms": ["fluently"],
+      "exampleEn": "He walked up the stairs with difficultly.",
+      "exampleFa": "او با دشواری از پله‌ها بالا رفت.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 91,
+      "english": "belief",
+      "persian": "باور، اعتقاد",
+      "synonyms": [],
+      "antonyms": ["disbelief"],
+      "exampleEn": "Hard work is a key belief in our team.",
+      "exampleFa": "تلاش سخت یک باور کلیدی در تیم ما است.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 92,
+      "english": "disbelief",
+      "persian": "ناباوری، بی‌اعتقادی",
+      "synonyms": [],
+      "antonyms": ["belief"],
+      "exampleEn": "He looked at the score in disbelief.",
+      "exampleFa": "او با ناباوری به امتیاز نگاه کرد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 93,
+      "english": "exchange",
+      "persian": "مبادله کردن",
+      "synonyms": ["give", "keep"],
+      "antonyms": [],
+      "exampleEn": "Students exchange notes before the exam.",
+      "exampleFa": "دانش‌آموزان قبل از امتحان جزوه‌ها را مبادله می‌کنند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 94,
+      "english": "give",
+      "persian": "دادن",
+      "synonyms": ["exchange"],
+      "antonyms": ["keep"],
+      "exampleEn": "Please give me a hint for this question.",
+      "exampleFa": "لطفاً برای این سوال یک راهنمایی بده.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 95,
+      "english": "keep",
+      "persian": "نگه داشتن",
+      "synonyms": ["exchange"],
+      "antonyms": ["give"],
+      "exampleEn": "Keep your notes organized in one place.",
+      "exampleFa": "یادداشت‌های خود را در یک جا منظم نگه دارید.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 96,
+      "english": "endangered",
+      "persian": "در معرض خطر",
+      "synonyms": [],
+      "antonyms": ["safe"],
+      "exampleEn": "We must protect endangered species.",
+      "exampleFa": "ما باید از گونه‌های در معرض خطر محافظت کنیم.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 97,
+      "english": "safe",
+      "persian": "امن، ایمن",
+      "synonyms": [],
+      "antonyms": ["endangered"],
+      "exampleEn": "Make sure your password is safe.",
+      "exampleFa": "مطمئن شوید رمز عبور شما امن است.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 98,
+      "english": "valuable",
+      "persian": "ارزشمند",
+      "synonyms": [],
+      "antonyms": ["worthless"],
+      "exampleEn": "Time is one of our most valuable resources.",
+      "exampleFa": "زمان یکی از ارزشمندترین منابع ما است.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 99,
+      "english": "worthless",
+      "persian": "بی‌ارزش",
+      "synonyms": [],
+      "antonyms": ["valuable"],
+      "exampleEn": "Old broken items are often worthless.",
+      "exampleFa": "وسایل شکسته قدیمی اغلب بی‌ارزش هستند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 100,
+      "english": "steps",
+      "persian": "مراحل، گام‌ها",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Follow these simple steps to start.",
+      "exampleFa": "برای شروع این مراحل ساده را دنبال کنید.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 101,
+      "english": "reading comprehension",
+      "persian": "درک مطلب خواندن",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Reading comprehension improves with daily texts.",
+      "exampleFa": "درک مطلب با خواندن متون روزانه بهتر می‌شود.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 102,
+      "english": "vocabulary",
+      "persian": "واژگان، لغات",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Learning vocabulary builds a strong foundation.",
+      "exampleFa": "یادگیری واژگان پایه‌ای قوی می‌سازد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 103,
+      "english": "many researchers",
+      "persian": "بسیاری از پژوهشگران",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Many researchers study memory and learning.",
+      "exampleFa": "بسیاری از پژوهشگران درباره حافظه و یادگیری تحقیق می‌کنند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 104,
+      "english": "protect",
+      "persian": "محافظت کردن",
+      "synonyms": ["defend"],
+      "antonyms": [],
+      "exampleEn": "Wear a helmet to protect your head.",
+      "exampleFa": "برای محافظت از سر خود کلاه ایمنی بگذارید.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 105,
+      "english": "defend",
+      "persian": "دفاع کردن",
+      "synonyms": ["protect"],
+      "antonyms": [],
+      "exampleEn": "They defended their idea with clear reasons.",
+      "exampleFa": "آن‌ها با دلایل روشن از ایده خود دفاع کردند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 106,
+      "english": "values",
+      "persian": "ارزش‌ها",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Respect and honesty are core values.",
+      "exampleFa": "احترام و صداقت از ارزش‌های اصلی هستند.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 107,
+      "english": "appropriate",
+      "persian": "مناسب",
+      "synonyms": ["suitable"],
+      "antonyms": ["inappropriate"],
+      "exampleEn": "Choose an appropriate word for the sentence.",
+      "exampleFa": "کلمه مناسبی برای جمله انتخاب کنید.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 108,
+      "english": "suitable",
+      "persian": "مناسب، شایسته",
+      "synonyms": ["appropriate"],
+      "antonyms": ["inappropriate"],
+      "exampleEn": "This app is suitable for daily review.",
+      "exampleFa": "این برنامه برای مرور روزانه مناسب است.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 109,
+      "english": "inappropriate",
+      "persian": "نامناسب",
+      "synonyms": [],
+      "antonyms": ["appropriate", "suitable"],
+      "exampleEn": "Slang can be inappropriate in formal writing.",
+      "exampleFa": "زبان عامیانه در نوشتار رسمی می‌تواند نامناسب باشد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 110,
+      "english": "complete",
+      "persian": "کامل کردن / کامل",
+      "synonyms": ["finish"],
+      "antonyms": [],
+      "exampleEn": "Please complete the list before Friday.",
+      "exampleFa": "لطفاً لیست را قبل از جمعه کامل کنید.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 111,
+      "english": "finish",
+      "persian": "تمام کردن",
+      "synonyms": ["complete"],
+      "antonyms": [],
+      "exampleEn": "We finished all the exercises on time.",
+      "exampleFa": "همه تمرین‌ها را به موقع تمام کردیم.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 112,
+      "english": "pair up",
+      "persian": "جفت شدن",
+      "synonyms": ["team"],
+      "antonyms": [],
+      "exampleEn": "Pair up with a classmate to practice.",
+      "exampleFa": "برای تمرین با یک همکلاسی جفت شوید.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 113,
+      "english": "team",
+      "persian": "تیم، گروه",
+      "synonyms": ["pair up"],
+      "antonyms": [],
+      "exampleEn": "Our team worked together smoothly.",
+      "exampleFa": "تیم ما به خوبی با هم کار کرد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 114,
+      "english": "called",
+      "persian": "نامیده شده",
+      "synonyms": ["named"],
+      "antonyms": [],
+      "exampleEn": "This method is called spaced repetition.",
+      "exampleFa": "این روش تکرار فاصله‌دار نامیده می‌شود.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 115,
+      "english": "named",
+      "persian": "نام‌گذاری شده",
+      "synonyms": ["called"],
+      "antonyms": [],
+      "exampleEn": "The project was named VocabPro.",
+      "exampleFa": "پروژه VocabPro نام‌گذاری شد.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 116,
+      "english": "tag",
+      "persian": "برچسب / برچسب زدن",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Add a tag to organize your notes.",
+      "exampleFa": "برای مرتب کردن یادداشت‌ها برچسب بزنید.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 117,
+      "english": "answer",
+      "persian": "پاسخ / پاسخ دادن",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Answer each question carefully.",
+      "exampleFa": "به هر سوال با دقت پاسخ بده.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 118,
+      "english": "get up",
+      "persian": "بلند شدن، بیدار شدن",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "I get up early on school days.",
+      "exampleFa": "در روزهای مدرسه زود از خواب بیدار می‌شوم.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 119,
+      "english": "drop it",
+      "persian": "بی‌خیالش شو، رهایش کن",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "It is not a big deal; just drop it.",
+      "exampleFa": "موضوع مهمی نیست؛ بی‌خیالش شو.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 120,
+      "english": "fill down",
+      "persian": "پر کردن به سمت پایین",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Fill down the remaining items in the list.",
+      "exampleFa": "موارد باقی‌مانده در لیست را به سمت پایین پر کنید.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 121,
+      "english": "hint",
+      "persian": "راهنمایی، سرنخ",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Can you give me a hint?",
+      "exampleFa": "می‌توانی یک سرنخ به من بدهی؟",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 122,
+      "english": "begin",
+      "persian": "شروع کردن",
+      "synonyms": ["start"],
+      "antonyms": ["end"],
+      "exampleEn": "Let's begin with the first word.",
+      "exampleFa": "بیایید با کلمه اول شروع کنیم.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 123,
+      "english": "start",
+      "persian": "شروع کردن / شروع",
+      "synonyms": ["begin"],
+      "antonyms": ["end"],
+      "exampleEn": "Start the quiz whenever you are ready.",
+      "exampleFa": "هر وقت آماده بودی آزمون را شروع کن.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 124,
+      "english": "end",
+      "persian": "پایان / تمام شدن",
+      "synonyms": [],
+      "antonyms": ["begin", "start"],
+      "exampleEn": "We reached the end of Lesson 1.",
+      "exampleFa": "به پایان درس ۱ رسیدیم.",
+      "lesson": "Lesson 1",
+      "lessonNumber": 1
+    },
+    {
+      "id": 125,
+      "english": "input",
+      "persian": "ورودی",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Listening and reading provide language input.",
+      "exampleFa": "گوش دادن و خواندن ورودی زبانی فراهم می‌کنند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 126,
+      "english": "improve",
+      "persian": "بهتر شدن، بهبود بخشیدن",
+      "synonyms": ["increase", "develop", "make better"],
+      "antonyms": ["decrease"],
+      "exampleEn": "Practice helps improve your vocabulary.",
+      "exampleFa": "تمرین به بهبود دایره لغات شما کمک می‌کند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 127,
+      "english": "increase",
+      "persian": "افزایش یافتن",
+      "synonyms": ["improve", "develop", "make better"],
+      "antonyms": ["decrease"],
+      "exampleEn": "Walking can increase your daily energy.",
+      "exampleFa": "پیاده‌روی می‌تواند انرژی روزانه شما را افزایش دهد.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 128,
+      "english": "develop",
+      "persian": "توسعه دادن، پیشرفت کردن",
+      "synonyms": ["improve", "increase", "make better"],
+      "antonyms": ["decrease"],
+      "exampleEn": "Healthy habits develop over time.",
+      "exampleFa": "عادت‌های سالم در طول زمان شکل می‌گیرند و رشد می‌کنند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 129,
+      "english": "make better",
+      "persian": "بهتر کردن",
+      "synonyms": ["improve", "increase", "develop"],
+      "antonyms": ["decrease"],
+      "exampleEn": "Good sleep can make your mood better.",
+      "exampleFa": "خواب خوب می‌تواند خلق‌وخوی شما را بهتر کند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 130,
+      "english": "decrease",
+      "persian": "کاهش یافتن",
+      "synonyms": [],
+      "antonyms": ["improve", "increase", "develop", "make better"],
+      "exampleEn": "Eating less sugar can decrease health risks.",
+      "exampleFa": "کم‌تر خوردن قند می‌تواند خطرات سلامتی را کاهش دهد.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 131,
+      "english": "life",
+      "persian": "زندگی",
+      "synonyms": ["lifestyle"],
+      "antonyms": [],
+      "exampleEn": "A healthy routine improves quality of life.",
+      "exampleFa": "یک برنامه سالم کیفیت زندگی را بهتر می‌کند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 132,
+      "english": "lifestyle",
+      "persian": "سبک زندگی",
+      "synonyms": ["life"],
+      "antonyms": [],
+      "exampleEn": "An active lifestyle supports good health.",
+      "exampleFa": "سبک زندگی فعال از سلامتی حمایت می‌کند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 133,
+      "english": "education",
+      "persian": "آموزش، تحصیلات",
+      "synonyms": ["educational system"],
+      "antonyms": [],
+      "exampleEn": "Education shapes a student's future.",
+      "exampleFa": "آموزش آینده دانش‌آموز را شکل می‌دهد.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 134,
+      "english": "risk",
+      "persian": "خطر، ریسک",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Ignoring health habits carries a risk.",
+      "exampleFa": "نادیده گرفتن عادت‌های سلامتی خطری به همراه دارد.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 135,
+      "english": "sitting",
+      "persian": "نشستن",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Sitting for long hours without breaks is tiring.",
+      "exampleFa": "نشستن طولانی‌مدت بدون استراحت خسته‌کننده است.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 136,
+      "english": "medicine",
+      "persian": "دارو / پزشکی",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Take medicine as advised by a doctor.",
+      "exampleFa": "دارو را طبق توصیه پزشک مصرف کنید.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 137,
+      "english": "laughter",
+      "persian": "خنده",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Laughter reduces stress and lifts mood.",
+      "exampleFa": "خنده استرس را کم می‌کند و روحیه را بالا می‌برد.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 138,
+      "english": "educational system",
+      "persian": "نظام آموزشی",
+      "synonyms": ["education"],
+      "antonyms": [],
+      "exampleEn": "The educational system supports modern learning.",
+      "exampleFa": "نظام آموزشی از یادگیری مدرن حمایت می‌کند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 139,
+      "english": "hang out",
+      "persian": "وقت گذراندن / معاشرت کردن",
+      "synonyms": ["spend time"],
+      "antonyms": [],
+      "exampleEn": "We like to hang out after school.",
+      "exampleFa": "دوست داریم بعد از مدرسه با هم وقت بگذرانیم.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 140,
+      "english": "surfing",
+      "persian": "موج‌سواری / گشت‌وگذار",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Set a limit for surfing online.",
+      "exampleFa": "برای گشت‌وگذار آنلاین محدودیت بگذارید.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 141,
+      "english": "climb",
+      "persian": "بالا رفتن",
+      "synonyms": ["mount"],
+      "antonyms": [],
+      "exampleEn": "They plan to climb the mountain early.",
+      "exampleFa": "آن‌ها قصد دارند صبح زود از کوه بالا بروند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 142,
+      "english": "junk",
+      "persian": "آشغال / غذای ناسالم",
+      "synonyms": ["junk food"],
+      "antonyms": [],
+      "exampleEn": "Throw away old paper junk from the desk.",
+      "exampleFa": "کاغذهای بی‌ارزش قدیمی را از روی میز دور بریز.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 143,
+      "english": "junk food",
+      "persian": "فست‌فود / غذای ناسالم",
+      "synonyms": ["junk"],
+      "antonyms": [],
+      "exampleEn": "Too much junk food is not healthy.",
+      "exampleFa": "غذای ناسالم زیاد سالم نیست.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 144,
+      "english": "mount",
+      "persian": "کوه / بالا رفتن",
+      "synonyms": ["climb"],
+      "antonyms": [],
+      "exampleEn": "They reached the top of the mount.",
+      "exampleFa": "آن‌ها به بالای کوه رسیدند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 145,
+      "english": "chicken",
+      "persian": "مرغ",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Grilled chicken is common in healthy meals.",
+      "exampleFa": "مرغ کبابی در وعده‌های سالم رایج است.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 146,
+      "english": "fish",
+      "persian": "ماهی",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Fish is a nutritious part of a diet.",
+      "exampleFa": "ماهی بخش مغذی یک رژیم غذایی است.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 147,
+      "english": "never",
+      "persian": "هرگز",
+      "synonyms": ["at all"],
+      "antonyms": ["always"],
+      "exampleEn": "Never skip breakfast if you can.",
+      "exampleFa": "در صورت امکان هرگز صبحانه را حذف نکنید.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 148,
+      "english": "at all",
+      "persian": "اصلاً",
+      "synonyms": ["never"],
+      "antonyms": [],
+      "exampleEn": "I am not tired at all today.",
+      "exampleFa": "امروز اصلاً خسته نیستم.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 149,
+      "english": "pyramid",
+      "persian": "هرم",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "The food pyramid guides balanced eating.",
+      "exampleFa": "هرم غذایی راهنمای تغذیه متعادل است.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 150,
+      "english": "oil",
+      "persian": "روغن",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Use oil in moderation when cooking.",
+      "exampleFa": "هنگام آشپزی با اعتدال از روغن استفاده کنید.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 151,
+      "english": "candy",
+      "persian": "آب‌نبات، شیرینی",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Limit sweet candy to stay healthy.",
+      "exampleFa": "برای سالم ماندن شیرینی و آب‌نبات را محدود کنید.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 152,
+      "english": "onion",
+      "persian": "پیاز",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Fresh onion adds flavor to the dish.",
+      "exampleFa": "پیاز تازه به غذا طعم می‌دهد.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 153,
+      "english": "quince",
+      "persian": "به (میوه)",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Quince has a pleasant aroma.",
+      "exampleFa": "به عطر خوشایندی دارد.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 154,
+      "english": "always",
+      "persian": "همیشه",
+      "synonyms": [],
+      "antonyms": ["never", "rarely"],
+      "exampleEn": "Always drink enough water during the day.",
+      "exampleFa": "همیشه در طول روز به اندازه کافی آب بنوشید.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 155,
+      "english": "rarely",
+      "persian": "به ندرت",
+      "synonyms": ["sometimes"],
+      "antonyms": ["often", "usually", "always"],
+      "exampleEn": "He rarely stays up past midnight.",
+      "exampleFa": "او به ندرت بعد از نیمه‌شب بیدار می‌ماند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 156,
+      "english": "sometimes",
+      "persian": "گاهی اوقات",
+      "synonyms": ["rarely", "often", "usually"],
+      "antonyms": [],
+      "exampleEn": "Sometimes we walk home from school.",
+      "exampleFa": "گاهی اوقات از مدرسه تا خانه پیاده می‌رویم.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 157,
+      "english": "often",
+      "persian": "اغلب",
+      "synonyms": ["usually", "sometimes"],
+      "antonyms": ["rarely"],
+      "exampleEn": "How often do you go jogging?",
+      "exampleFa": "چند وقت یک‌بار به دویدن آرام می‌روی؟",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 158,
+      "english": "usually",
+      "persian": "معمولاً",
+      "synonyms": ["often", "sometimes"],
+      "antonyms": ["rarely"],
+      "exampleEn": "I usually study in the evening.",
+      "exampleFa": "من معمولاً عصرها درس می‌خوانم.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 159,
+      "english": "raw",
+      "persian": "خام، نپخته",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Wash raw vegetables well before eating.",
+      "exampleFa": "سبزیجات خام را قبل از خوردن خوب بشویید.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 160,
+      "english": "sick",
+      "persian": "بیمار",
+      "synonyms": ["patient", "ill"],
+      "antonyms": [],
+      "exampleEn": "Rest well when you feel sick.",
+      "exampleFa": "وقتی احساس بیماری می‌کنید خوب استراحت کنید.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 161,
+      "english": "patient",
+      "persian": "بیمار / صبور",
+      "synonyms": ["sick", "ill"],
+      "antonyms": [],
+      "exampleEn": "The patient followed the doctor's advice.",
+      "exampleFa": "بیمار توصیه پزشک را دنبال کرد.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 162,
+      "english": "ill",
+      "persian": "بیمار، ناخوش",
+      "synonyms": ["sick", "patient"],
+      "antonyms": [],
+      "exampleEn": "He missed class because he was ill.",
+      "exampleFa": "او به دلیل بیماری غایب بود.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 163,
+      "english": "different",
+      "persian": "متفاوت، مختلف",
+      "synonyms": ["various"],
+      "antonyms": [],
+      "exampleEn": "Different foods give different nutrients.",
+      "exampleFa": "غذاهای مختلف مواد مغذی متفاوتی می‌دهند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 164,
+      "english": "various",
+      "persian": "گوناگون، متنوع",
+      "synonyms": ["different"],
+      "antonyms": [],
+      "exampleEn": "We tried various healthy snacks.",
+      "exampleFa": "میان‌وعده‌های سالم متنوعی را امتحان کردیم.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 165,
+      "english": "see",
+      "persian": "دیدن",
+      "synonyms": ["meet"],
+      "antonyms": [],
+      "exampleEn": "I will see you in class tomorrow.",
+      "exampleFa": "فردا در کلاس می‌بینمت.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 166,
+      "english": "meet",
+      "persian": "ملاقات کردن، دیدار کردن",
+      "synonyms": ["see"],
+      "antonyms": [],
+      "exampleEn": "Let's meet at the library at four.",
+      "exampleFa": "ساعت چهار در کتابخانه همدیگر را ببینیم.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 167,
+      "english": "free time",
+      "persian": "وقت آزاد",
+      "synonyms": ["spare time", "time off"],
+      "antonyms": [],
+      "exampleEn": "I read books in my free time.",
+      "exampleFa": "در وقت آزادم کتاب می‌خوانم.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 168,
+      "english": "spare time",
+      "persian": "وقت اضافه / فراغت",
+      "synonyms": ["free time", "time off"],
+      "antonyms": [],
+      "exampleEn": "Use your spare time wisely.",
+      "exampleFa": "از وقت اضافه خود عاقلانه استفاده کنید.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 169,
+      "english": "time off",
+      "persian": "وقت استراحت / آزاد",
+      "synonyms": ["free time", "spare time"],
+      "antonyms": [],
+      "exampleEn": "Take some time off to rest your mind.",
+      "exampleFa": "برای استراحت ذهن کمی وقت آزاد در نظر بگیرید.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 170,
+      "english": "running",
+      "persian": "دویدن",
+      "synonyms": ["sprinting", "jogging"],
+      "antonyms": [],
+      "exampleEn": "Running is a popular outdoor sport.",
+      "exampleFa": "دویدن یک ورزش محبوب در فضای باز است.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 171,
+      "english": "sprinting",
+      "persian": "دوی سرعت",
+      "synonyms": ["running", "jogging"],
+      "antonyms": [],
+      "exampleEn": "Sprinting builds short-distance speed.",
+      "exampleFa": "دوی سرعت سرعت مسافت کوتاه را تقویت می‌کند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 172,
+      "english": "jogging",
+      "persian": "دویدن آرام",
+      "synonyms": ["running", "sprinting"],
+      "antonyms": [],
+      "exampleEn": "Morning jogging helps start the day fresh.",
+      "exampleFa": "دویدن آرام صبحگاهی به شروع باطراوت روز کمک می‌کند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 173,
+      "english": "spend time",
+      "persian": "وقت گذراندن",
+      "synonyms": ["hang out"],
+      "antonyms": [],
+      "exampleEn": "Spend time with family and friends.",
+      "exampleFa": "با خانواده و دوستان وقت بگذرانید.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 174,
+      "english": "catch",
+      "persian": "گرفتن / مبتلا شدن",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Dress warmly so you do not catch a cold.",
+      "exampleFa": "لباس گرم بپوش تا سرما نخوری.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 175,
+      "english": "potato",
+      "persian": "سیب‌زمینی",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Boiled potato is easy to prepare.",
+      "exampleFa": "سیب‌زمینی آب‌پز به راحتی آماده می‌شود.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 176,
+      "english": "gain weight",
+      "persian": "وزن اضافه کردن",
+      "synonyms": ["gain with"],
+      "antonyms": ["lose with"],
+      "exampleEn": "Overeating can cause you to gain weight.",
+      "exampleFa": "پرخوری می‌تواند باعث اضافه شدن وزن شود.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 177,
+      "english": "depressed",
+      "persian": "افسرده",
+      "synonyms": [],
+      "antonyms": ["happy"],
+      "exampleEn": "Physical activity can help lift a depressed mood.",
+      "exampleFa": "فعالیت بدنی می‌تواند به بهبود خلق‌وخوی افسرده کمک کند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 178,
+      "english": "you won",
+      "persian": "تو برنده شدی",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Great job! You won the match.",
+      "exampleFa": "آفرین! تو مسابقه را بردی.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 179,
+      "english": "fat",
+      "persian": "چاق / چربی",
+      "synonyms": [],
+      "antonyms": ["thin"],
+      "exampleEn": "Check food labels for fat content.",
+      "exampleFa": "برچسب مواد غذایی را برای میزان چربی بررسی کنید.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 180,
+      "english": "thin",
+      "persian": "لاغر",
+      "synonyms": [],
+      "antonyms": ["fat"],
+      "exampleEn": "The paper is very thin.",
+      "exampleFa": "کاغذ بسیار نازک و لاغر است.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 181,
+      "english": "gain with",
+      "persian": "عبارت خوانده‌شده در متن (همراه gain weight)",
+      "synonyms": ["gain weight"],
+      "antonyms": ["lose with"],
+      "exampleEn": "We noted this phrase alongside gain weight.",
+      "exampleFa": "این عبارت را همراه با gain weight ثبت کردیم.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 182,
+      "english": "lose with",
+      "persian": "عبارت خوانده‌شده در متن (مقابل gain weight / gain with)",
+      "synonyms": [],
+      "antonyms": ["gain weight", "gain with"],
+      "exampleEn": "We noted this phrase opposite to gain weight.",
+      "exampleFa": "این عبارت را در تقابل با gain weight ثبت کردیم.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 183,
+      "english": "happy",
+      "persian": "خوشحال، شاد",
+      "synonyms": [],
+      "antonyms": ["depressed"],
+      "exampleEn": "A healthy routine makes people feel happy.",
+      "exampleFa": "یک برنامه سالم باعث می‌شود افراد احساس شادی کنند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 184,
+      "english": "nope",
+      "persian": "نه، خیر",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Nope, I am ready for the quiz.",
+      "exampleFa": "نه، من برای آزمون آماده‌ام.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 185,
+      "english": "prefer",
+      "persian": "ترجیح دادن",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "I prefer water over sweet drinks.",
+      "exampleFa": "من آب را به نوشیدنی‌های شیرین ترجیح می‌دهم.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 186,
+      "english": "guess",
+      "persian": "حدس زدن",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Can you guess the meaning of this word?",
+      "exampleFa": "می‌توانی معنی این کلمه را حدس بزنی؟",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 187,
+      "english": "beat",
+      "persian": "زدن، تپیدن / ضربان",
+      "synonyms": ["pulse"],
+      "antonyms": [],
+      "exampleEn": "Your heart beats faster during exercise.",
+      "exampleFa": "قلب شما هنگام ورزش تندتر می‌زند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 188,
+      "english": "fan",
+      "persian": "طرفدار / پنکه",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Turn on the fan on hot days.",
+      "exampleFa": "در روزهای گرم پنکه را روشن کن.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 189,
+      "english": "vegetables",
+      "persian": "سبزیجات",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Eat fresh vegetables every day.",
+      "exampleFa": "هر روز سبزیجات تازه بخورید.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 190,
+      "english": "diet",
+      "persian": "رژیم غذایی",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "A balanced diet supports daily health.",
+      "exampleFa": "رژیم غذایی متعادل از سلامت روزانه حمایت می‌کند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 191,
+      "english": "pulse",
+      "persian": "نبض، ضربان",
+      "synonyms": ["beat"],
+      "antonyms": [],
+      "exampleEn": "The doctor checked his pulse.",
+      "exampleFa": "پزشک نبض او را بررسی کرد.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 192,
+      "english": "misers",
+      "persian": "واژه خوانده‌شده در متن",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "This word appeared during lesson review.",
+      "exampleFa": "این کلمه در مرور درس مطرح شد.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 193,
+      "english": "blood pressure",
+      "persian": "فشار خون",
+      "synonyms": ["pressure"],
+      "antonyms": [],
+      "exampleEn": "Healthy habits help keep blood pressure normal.",
+      "exampleFa": "عادت‌های سالم به نرمال ماندن فشار خون کمک می‌کنند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 194,
+      "english": "pressure",
+      "persian": "فشار",
+      "synonyms": ["blood pressure"],
+      "antonyms": [],
+      "exampleEn": "Deep breathing helps ease pressure.",
+      "exampleFa": "نفس عمیق به کاهش فشار کمک می‌کند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 195,
+      "english": "sufficient",
+      "persian": "کافی",
+      "synonyms": ["enough"],
+      "antonyms": [],
+      "exampleEn": "Eight hours of sleep is sufficient.",
+      "exampleFa": "هشت ساعت خواب کافی است.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 196,
+      "english": "enough",
+      "persian": "کافی",
+      "synonyms": ["sufficient"],
+      "antonyms": [],
+      "exampleEn": "Do we have enough time to finish?",
+      "exampleFa": "آیا برای تمام کردن به اندازه کافی وقت داریم؟",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 197,
+      "english": "panic",
+      "persian": "وحشت‌زدگی، هراس",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Stay calm and do not panic.",
+      "exampleFa": "آرام بمان و دچار وحشت نشو.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 198,
+      "english": "harmful",
+      "persian": "مضر، زیان‌آور",
+      "synonyms": ["damaging", "toxic"],
+      "antonyms": ["beneficial", "harmless", "useful"],
+      "exampleEn": "Smoking is harmful to your health.",
+      "exampleFa": "سیگار کشیدن برای سلامتی مضر است.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 199,
+      "english": "damaging",
+      "persian": "آسیب‌رسان",
+      "synonyms": ["harmful", "toxic"],
+      "antonyms": ["beneficial", "harmless", "useful"],
+      "exampleEn": "Loud noise can be damaging to hearing.",
+      "exampleFa": "صدای بلند می‌تواند برای شنوایی آسیب‌رسان باشد.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 200,
+      "english": "toxic",
+      "persian": "سمی، مضر",
+      "synonyms": ["harmful", "damaging"],
+      "antonyms": ["beneficial", "harmless", "useful"],
+      "exampleEn": "Keep toxic materials safely stored.",
+      "exampleFa": "مواد سمی را ایمن نگه‌داری کنید.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 201,
+      "english": "beneficial",
+      "persian": "مفید، سودمند",
+      "synonyms": ["harmless", "useful"],
+      "antonyms": ["harmful", "damaging", "toxic"],
+      "exampleEn": "Exercise is beneficial for body and mind.",
+      "exampleFa": "ورزش برای جسم و ذهن مفید است.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 202,
+      "english": "harmless",
+      "persian": "بی‌ضرر",
+      "synonyms": ["beneficial", "useful"],
+      "antonyms": ["harmful", "damaging", "toxic"],
+      "exampleEn": "The small insect is harmless.",
+      "exampleFa": "این حشره کوچک بی‌ضرر است.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 203,
+      "english": "useful",
+      "persian": "مفید",
+      "synonyms": ["beneficial", "harmless"],
+      "antonyms": ["harmful", "damaging", "toxic"],
+      "exampleEn": "This app is useful for learning words.",
+      "exampleFa": "این برنامه برای یادگیری لغات مفید است.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 204,
+      "english": "serve",
+      "persian": "سرو کردن، خدمت کردن",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "They serve warm soup at lunch.",
+      "exampleFa": "در وعده ناهار سوپ گرم سرو می‌کنند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 205,
+      "english": "habit",
+      "persian": "عادت",
+      "synonyms": ["routine"],
+      "antonyms": [],
+      "exampleEn": "Reading daily is a great habit.",
+      "exampleFa": "مطالعه روزانه یک عادت عالی است.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 206,
+      "english": "routine",
+      "persian": "برنامه روزمره / روتین",
+      "synonyms": ["habit"],
+      "antonyms": [],
+      "exampleEn": "Stick to a steady study routine.",
+      "exampleFa": "به یک برنامه مطالعه منظم پایبند باشید.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 207,
+      "english": "addicted",
+      "persian": "معتاد",
+      "synonyms": ["addictive", "addiction"],
+      "antonyms": [],
+      "exampleEn": "Some people get addicted to screen time.",
+      "exampleFa": "برخی افراد به زمان زیاد جلوی صفحه‌نمایش معتاد می‌شوند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 208,
+      "english": "addictive",
+      "persian": "اعتیادآور",
+      "synonyms": ["addicted", "addiction"],
+      "antonyms": [],
+      "exampleEn": "Certain habits can be addictive.",
+      "exampleFa": "برخی عادت‌ها می‌توانند اعتیادآور باشند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 209,
+      "english": "addiction",
+      "persian": "اعتیاد",
+      "synonyms": ["addicted", "addictive"],
+      "antonyms": [],
+      "exampleEn": "Awareness helps prevent addiction.",
+      "exampleFa": "آگاهی به پیشگیری از اعتیاد کمک می‌کند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 210,
+      "english": "have",
+      "persian": "داشتن",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "We have a quiz next week.",
+      "exampleFa": "هفته آینده یک آزمون داریم.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 211,
+      "english": "consist of",
+      "persian": "تشکیل شدن از",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "A healthy meal consists of balanced foods.",
+      "exampleFa": "یک وعده سالم از غذاهای متعادل تشکیل می‌شود.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 212,
+      "english": "balanced",
+      "persian": "متعادل",
+      "synonyms": ["equal"],
+      "antonyms": [],
+      "exampleEn": "Keep a balanced diet every day.",
+      "exampleFa": "هر روز یک رژیم غذایی متعادل داشته باشید.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 213,
+      "english": "equal",
+      "persian": "مساوی، برابر",
+      "synonyms": ["balanced"],
+      "antonyms": [],
+      "exampleEn": "Give equal attention to each lesson.",
+      "exampleFa": "به هر درس توجه مساوی بدهید.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 214,
+      "english": "physical",
+      "persian": "جسمی، بدنی",
+      "synonyms": ["bodily"],
+      "antonyms": ["mental"],
+      "exampleEn": "Physical health requires regular movement.",
+      "exampleFa": "سلامت جسمی به حرکت منظم نیاز دارد.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 215,
+      "english": "bodily",
+      "persian": "بدنی، جسمی",
+      "synonyms": ["physical"],
+      "antonyms": ["mental"],
+      "exampleEn": "Water supports bodily functions.",
+      "exampleFa": "آب از عملکردهای بدنی حمایت می‌کند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 216,
+      "english": "mental",
+      "persian": "ذهنی، روانی",
+      "synonyms": [],
+      "antonyms": ["physical", "bodily"],
+      "exampleEn": "Mental rest is important during study.",
+      "exampleFa": "استراحت ذهنی در زمان مطالعه مهم است.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 217,
+      "english": "depend",
+      "persian": "وابسته بودن",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Good health depends on daily choices.",
+      "exampleFa": "سلامتی خوب به انتخاب‌های روزانه بستگی دارد.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 218,
+      "english": "calm",
+      "persian": "آرام",
+      "synonyms": [],
+      "antonyms": ["worry"],
+      "exampleEn": "Stay calm when answering questions.",
+      "exampleFa": "هنگام پاسخ دادن به سوالات آرام بمان.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 219,
+      "english": "worry",
+      "persian": "نگران بودن، نگرانی",
+      "synonyms": [],
+      "antonyms": ["calm"],
+      "exampleEn": "Do not worry if a word is new.",
+      "exampleFa": "اگر کلمه‌ای جدید است نگران نباش.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 220,
+      "english": "recent",
+      "persian": "اخیر، جدید",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Recent studies highlight healthy habits.",
+      "exampleFa": "مطالعات اخیر بر عادت‌های سالم تاکید دارند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 221,
+      "english": "emotional",
+      "persian": "احساسی، عاطفی",
+      "synonyms": ["affective", "emotional"],
+      "antonyms": [],
+      "exampleEn": "Emotional balance supports well-being.",
+      "exampleFa": "تعادل عاطفی از سلامت عمومی حمایت می‌کند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 222,
+      "english": "prevent",
+      "persian": "پیشگیری کردن",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Good habits help prevent illness.",
+      "exampleFa": "عادت‌های خوب به پیشگیری از بیماری کمک می‌کنند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 223,
+      "english": "relation",
+      "persian": "ارتباط، رابطه",
+      "synonyms": ["relationship"],
+      "antonyms": [],
+      "exampleEn": "There is a relation between sleep and focus.",
+      "exampleFa": "بین خواب و تمرکز ارتباط وجود دارد.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 224,
+      "english": "disease",
+      "persian": "بیماری",
+      "synonyms": ["diseases", "illness", "sickness"],
+      "antonyms": [],
+      "exampleEn": "Healthy living lowers the risk of disease.",
+      "exampleFa": "زندگی سالم خطر بیماری را کاهش می‌دهد.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 225,
+      "english": "diseases",
+      "persian": "بیماری‌ها",
+      "synonyms": ["disease", "illness", "sickness"],
+      "antonyms": [],
+      "exampleEn": "Vaccines help prevent many diseases.",
+      "exampleFa": "واکسن‌ها به پیشگیری از بسیاری از بیماری‌ها کمک می‌کنند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 226,
+      "english": "illness",
+      "persian": "بیماری",
+      "synonyms": ["disease", "diseases", "sickness"],
+      "antonyms": [],
+      "exampleEn": "Rest helps recovery after an illness.",
+      "exampleFa": "استراحت به بهبودی پس از بیماری کمک می‌کند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 227,
+      "english": "sickness",
+      "persian": "بیماری، ناخوشی",
+      "synonyms": ["disease", "diseases", "illness"],
+      "antonyms": [],
+      "exampleEn": "Clean habits reduce sickness.",
+      "exampleFa": "عادت‌های بهداشتی بیماری را کم می‌کنند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 228,
+      "english": "relationship",
+      "persian": "رابطه، ارتباط",
+      "synonyms": ["relation"],
+      "antonyms": [],
+      "exampleEn": "Healthy habits improve our relationship with our body.",
+      "exampleFa": "عادت‌های سالم رابطه ما با بدنمان را بهتر می‌کنند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 229,
+      "english": "special",
+      "persian": "ویژه، خاص",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "This is a special review list.",
+      "exampleFa": "این یک لیست مرور ویژه است.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 230,
+      "english": "predict",
+      "persian": "پیش‌بینی کردن",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "It is hard to predict the exact outcome.",
+      "exampleFa": "پیش‌بینی نتیجه دقیق دشوار است.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 231,
+      "english": "dictate",
+      "persian": "دیکته کردن",
+      "synonyms": ["dictator"],
+      "antonyms": [],
+      "exampleEn": "Do not let stress dictate your routine.",
+      "exampleFa": "اجازه نده استرس برنامه روزمره‌ات را دیکته کند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 232,
+      "english": "dictator",
+      "persian": "دیکتاتور",
+      "synonyms": ["dictate"],
+      "antonyms": [],
+      "exampleEn": "A dictator rules with absolute control.",
+      "exampleFa": "دیکتاتور با کنترل مطلق حکومت می‌کند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 233,
+      "english": "take away",
+      "persian": "دور کردن، از بین بردن",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Exercise can take away daily tension.",
+      "exampleFa": "ورزش می‌تواند تنش روزانه را از بین ببرد.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 234,
+      "english": "history",
+      "persian": "تاریخ",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "We studied history in class today.",
+      "exampleFa": "امروز در کلاس تاریخ خواندیم.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 235,
+      "english": "necessary",
+      "persian": "ضروری، لازم",
+      "synonyms": ["basic", "essential"],
+      "antonyms": [],
+      "exampleEn": "Water is necessary for life.",
+      "exampleFa": "آب برای زندگی ضروری است.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 236,
+      "english": "effective",
+      "persian": "مؤثر",
+      "synonyms": ["affective"],
+      "antonyms": [],
+      "exampleEn": "Active review is an effective study method.",
+      "exampleFa": "مرور فعال یک روش مطالعه مؤثر است.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 237,
+      "english": "affective",
+      "persian": "احساسی / مؤثر (در خوانش همراه با effective)",
+      "synonyms": ["effective", "emotional"],
+      "antonyms": [],
+      "exampleEn": "We noted this word alongside effective.",
+      "exampleFa": "این کلمه را همراه با effective ثبت کردیم.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 238,
+      "english": "basic",
+      "persian": "پایه، بنیادی",
+      "synonyms": ["necessary", "essential"],
+      "antonyms": [],
+      "exampleEn": "Learn the basic words first.",
+      "exampleFa": "ابتدا کلمات پایه را یاد بگیرید.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 239,
+      "english": "essential",
+      "persian": "اساسی، ضروری",
+      "synonyms": ["necessary", "basic"],
+      "antonyms": [],
+      "exampleEn": "Sleep is essential for learning.",
+      "exampleFa": "خواب برای یادگیری ضروری است.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 240,
+      "english": "fatty",
+      "persian": "چرب",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Avoid eating too many fatty foods.",
+      "exampleFa": "از خوردن غذاهای بیش از حد چرب پرهیز کنید.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 241,
+      "english": "take care",
+      "persian": "مراقبت کردن",
+      "synonyms": ["health"],
+      "antonyms": [],
+      "exampleEn": "Take care of your health every day.",
+      "exampleFa": "هر روز از سلامتی خود مراقبت کنید.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 242,
+      "english": "health",
+      "persian": "سلامتی",
+      "synonyms": ["take care"],
+      "antonyms": [],
+      "exampleEn": "Health is a priceless blessing.",
+      "exampleFa": "سلامتی نعمتی بی‌قیمت است.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 243,
+      "english": "key point",
+      "persian": "نکته کلیدی",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Write down the key point of each lesson.",
+      "exampleFa": "نکته کلیدی هر درس را یادداشت کنید.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
+      "id": 244,
+      "english": "pairing",
+      "persian": "جفت‌سازی",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Pairing words helps you remember them.",
+      "exampleFa": "جفت‌سازی کلمات به به خاطر سپردن آن‌ها کمک می‌کند.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
     }
-  }
-
-  return {
-    hasChanges: addedOrUpdated.length > 0 || removedIds.length > 0,
-    addedOrUpdated,
-    removedIds
-  };
+  ]
 }
-
-function loadAndSyncState(store) {
-  const currentWords = Array.isArray(store.words) ? store.words : [];
-  const configuredVersion = Number(store.latestVersion || 1);
-
-  if (!fs.existsSync(STATE_PATH)) {
-    const initialState = {
-      version: configuredVersion,
-      words: currentWords,
-      lastDelta: {
-        addedOrUpdated: currentWords,
-        removedIds: []
-      }
-    };
-    fs.writeFileSync(STATE_PATH, JSON.stringify(initialState, null, 2), "utf8");
-    return initialState;
-  }
-
-  const state = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
-  const diff = computeDiff(state.words || [], currentWords);
-
-  if (diff.hasChanges) {
-    const nextVersion = Math.max(Number(state.version || 1) + 1, configuredVersion);
-    const updatedState = {
-      version: nextVersion,
-      words: currentWords,
-      lastDelta: {
-        addedOrUpdated: diff.addedOrUpdated,
-        removedIds: diff.removedIds
-      }
-    };
-    fs.writeFileSync(STATE_PATH, JSON.stringify(updatedState, null, 2), "utf8");
-    return updatedState;
-  }
-
-  if (!state.lastDelta) {
-    state.lastDelta = {
-      addedOrUpdated: currentWords,
-      removedIds: []
-    };
-  }
-  return state;
-}
-
-app.get("/", (_req, res) => {
-  res.json({ status: "ok", service: "VocabPro API" });
-});
-
-app.post("/api/login", (req, res) => {
-  const username = String(req.body?.username || "").trim();
-  const password = String(req.body?.password || "");
-
-  if (!username || !password) {
-    return res.status(400).json({
-      success: false,
-      message: "لطفاً نام کاربری و رمز عبور را وارد کنید. در صورت بروز مشکل یا برای خرید، در تلگرام به @danielnafiszadeh پیام دهید."
-    });
-  }
-
-  const store = readStore();
-  const user = (store.users || []).find(
-    (u) => u.username === username && u.password === password && u.active !== false
-  );
-
-  if (!user) {
-    return res.status(401).json({
-      success: false,
-      message: "نام کاربری یا رمز عبور نادرست است. در صورت بروز مشکل یا برای خرید، در تلگرام به @danielnafiszadeh پیام دهید."
-    });
-  }
-
-  const token = crypto.randomBytes(24).toString("hex");
-  activeTokens.set(token, username);
-
-  return res.json({
-    success: true,
-    token,
-    username: user.username
-  });
-});
-
-app.get("/api/vocab/update", (req, res) => {
-  const authHeader = String(req.headers.authorization || "");
-  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
-
-  if (!token || !activeTokens.has(token)) {
-    return res.status(401).json({
-      message: "نشست شما منقضی شده است. لطفاً دوباره وارد شوید."
-    });
-  }
-
-  const currentVersion = Number(req.query.currentVersion || 0);
-  const store = readStore();
-  const state = loadAndSyncState(store);
-
-  if (currentVersion >= state.version) {
-    return res.json({
-      version: state.version,
-      words: [],
-      removedIds: []
-    });
-  }
-
-  return res.json({
-    version: state.version,
-    words: state.lastDelta?.addedOrUpdated || state.words,
-    removedIds: state.lastDelta?.removedIds || []
-  });
-});
-
-app.listen(PORT, () => {
-  console.log(`VocabPro server running on port ${PORT}`);
-});
