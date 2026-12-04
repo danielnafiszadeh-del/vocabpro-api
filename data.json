@@ -1,0 +1,25 @@
+{
+  "users": [
+    {
+      "username": "student1",
+      "password": "StrongPassword123",
+      "active": true
+    }
+  ],
+  "latestVersion": 2,
+  "words": [
+    {
+      "id": 105,
+      "word": "persist",
+      "meaningFa": "پافشاری کردن، ادامه دادن با پشتکار",
+      "synonyms": ["persevere", "continue"],
+      "antonyms": ["quit", "give up"],
+      "exampleEn": "You must persist in practicing every day.",
+      "exampleFa": "باید در تمرین روزانه پشتکار داشته باشی.",
+      "category": "Vision 2",
+      "lesson": 1,
+      "learned": false,
+      "difficult": false
+    }
+  ]
+}
