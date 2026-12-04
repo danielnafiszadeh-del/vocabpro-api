@@ -6,6 +6,11 @@
       "active": true
     },
     {
+      "username": "admin",
+      "password": "admin",
+      "active": true
+    },
+    {
       "username": "vp_user02",
       "password": "Vp#73xR8q",
       "active": true
