@@ -80,6 +80,17 @@
   "lessonNumber": 1
 },
     {
+  "id": 9899,
+  "english": "teest",
+  "persian": "تست",
+  "synonyms": [],
+  "antonyms": [],
+  "exampleEn": "",
+  "exampleFa": "",
+  "lesson": "Lesson 1",
+  "lessonNumber": 1
+}
+    {
       "id": 1,
       "english": "depend on",
       "persian": "وابسته بودن به، بستگی داشتن به",
