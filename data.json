@@ -66,30 +66,9 @@
       "active": true
     }
   ],
-  "latestVersion": 3,
+  "latestVersion": 1,
   "words": [
     {
-  "id": 9999,
-  "english": "test",
-  "persian": "تست",
-  "synonyms": [],
-  "antonyms": [],
-  "exampleEn": "",
-  "exampleFa": "",
-  "lesson": "Lesson 1",
-  "lessonNumber": 1
-},
-    {
-  "id": 9899,
-  "english": "teest",
-  "persian": "تست",
-  "synonyms": [],
-  "antonyms": [],
-  "exampleEn": "",
-  "exampleFa": "",
-  "lesson": "Lesson 1",
-  "lessonNumber": 1
-}
     {
       "id": 1,
       "english": "depend on",
