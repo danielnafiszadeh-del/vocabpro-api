@@ -2742,6 +2742,17 @@
       "lessonNumber": 2
     },
     {
+      "id": 245,
+      "english": "keyy point",
+      "persian": "نکته کلیدی",
+      "synonyms": [],
+      "antonyms": [],
+      "exampleEn": "Write down the key point of each lesson.",
+      "exampleFa": "نکته کلیدی هر درس را یادداشت کنید.",
+      "lesson": "Lesson 2",
+      "lessonNumber": 2
+    },
+    {
       "id": 244,
       "english": "pairing",
       "persian": "جفت‌سازی",
